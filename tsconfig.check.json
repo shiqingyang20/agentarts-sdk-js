@@ -32,6 +32,7 @@
   },
   "include": [
     "packages/*/src/**/*.ts",
+    "packages/agentarts-sdk/examples/**/*.ts",
     "tests/**/*.ts"
   ]
 }
