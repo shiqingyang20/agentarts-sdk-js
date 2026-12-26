@@ -28,8 +28,7 @@ import {
   parseChatRequest,
   parseInterruptRequest,
   parsePageIndex,
-  createPlaygroundRequestParser,
-  type PlaygroundLimits,
+  parsePlaygroundRequest,
   validateChatEvent,
   validateHistoryPage,
   validateInterruptResponse,
@@ -38,8 +37,6 @@ import {
 
 export interface ManagedChatHttpOptions extends ManagedChatCallbacks {
   authenticate: ProtocolAuthenticator;
-  /** Per-host array limits. Zero allows only omitted or empty arrays. */
-  playgroundLimits?: PlaygroundLimits;
   /** Public messages keyed by Adapter error code for Playground failures before SSE starts. */
   playgroundErrorMessages?: Readonly<Record<string, string>>;
   /** Per-route HTTP capacity in addition to the runtime's execution slots. */
@@ -439,7 +436,6 @@ export function mountManagedChatHttp(
   if (options.trustedGateway !== undefined && typeof options.trustedGateway !== 'boolean')
     throw new TypeError('Managed Chat trustedGateway must be a boolean');
   const managedGateway = options.trustedGateway === true;
-  const parsePlaygroundRequest = createPlaygroundRequestParser(options.playgroundLimits);
   const publicPlaygroundErrors = { ...options.playgroundErrorMessages };
   const routes: Route[] = ['completions', 'interrupt', 'history'];
   if (options.startPlayground !== undefined) {
@@ -562,7 +558,6 @@ export function mountManagedChatHttp(
                 ctx,
                 heartbeatMs,
                 { transportSignal: transport.signal, cancelExecution, keepExecution },
-                parsePlaygroundRequest,
                 registry,
               );
             } catch (error) {
@@ -629,7 +624,6 @@ async function handle(
   ctx: ManagedChatContext,
   heartbeatMs: number,
   lifecycle: ChatLifecycle,
-  parsePlaygroundRequest: ReturnType<typeof createPlaygroundRequestParser>,
   registry?: QuestionRegistry,
 ): Promise<void> {
   if (route === 'history') {

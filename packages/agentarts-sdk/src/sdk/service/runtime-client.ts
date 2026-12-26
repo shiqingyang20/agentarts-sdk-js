@@ -79,10 +79,7 @@ import type {
   RuntimeProtocolOptions,
 } from './runtime-protocol-types.js';
 import { parseManagedAgentStream } from './managed-agent-stream.js';
-import {
-  createPlaygroundDiagnosticRedactor,
-  isPlaygroundPluginUrl,
-} from './managed-agent-playground.js';
+import { createPlaygroundDiagnosticRedactor } from './managed-agent-playground.js';
 
 const log = getLogger('sdk.service.runtime_client');
 
@@ -1441,15 +1438,6 @@ export class RuntimeClient {
         ))
     ) {
       throw new TypeError('invokeChatPlayground received an obsolete configuration field');
-    }
-    if (
-      snapshot.plugins !== undefined &&
-      (!Array.isArray(snapshot.plugins) ||
-        snapshot.plugins.some((plugin) => !isPlaygroundPluginUrl(plugin?.obs_url)))
-    ) {
-      throw new TypeError(
-        'Playground plugins require unsigned HTTPS object URLs without credentials',
-      );
     }
     const redact = createPlaygroundDiagnosticRedactor(snapshot);
     const result = await this._managedChatRequest(

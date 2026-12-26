@@ -48,7 +48,6 @@ export { RuntimeProtocolError, RuntimeStreamError } from './runtime-protocol.js'
 export type * from './managed-agent-chat-types.js';
 export {
   createPlaygroundDiagnosticRedactor,
-  isPlaygroundPluginUrl,
   redactPlaygroundDiagnostic,
 } from './managed-agent-playground.js';
 

@@ -26,17 +26,6 @@ export type ManagedAgentResumeChatRequest = {
 
 export type ManagedAgentChatRequest = ManagedAgentStartChatRequest | ManagedAgentResumeChatRequest;
 
-export interface ManagedAgentPlaygroundPlugin {
-  /** Direct HTTPS object URL without a signature or credentials. */
-  obs_url: string;
-  /** Actual plugin package name. */
-  name: string;
-  id?: string;
-  description?: string;
-  /** Optional open string retained for clients that specify a plugin category. */
-  type?: string;
-}
-
 export interface ManagedAgentPlaygroundSkill {
   obs: {
     /** Time-limited HTTPS download URL for the skill archive. */
@@ -76,7 +65,6 @@ export interface ManagedAgentPlaygroundRequest {
   system_prompt?: string;
   allowed_tools?: string[];
   skills?: ManagedAgentPlaygroundSkill[];
-  plugins?: ManagedAgentPlaygroundPlugin[];
   model_config?: ManagedAgentPlaygroundModelConfig;
   tools?: {
     mcp_config?: ManagedAgentPlaygroundMcpConfig[];
@@ -135,10 +123,9 @@ interface BuiltInToolArguments {
   };
 }
 
-// Preserve built-in completions while allowing names supplied by MCP servers and plugins.
-export type ManagedAgentToolName = keyof BuiltInToolArguments | (string & {});
+export type ManagedAgentToolName = keyof BuiltInToolArguments;
 export type ManagedAgentToolArguments =
-  BuiltInToolArguments[keyof BuiltInToolArguments] | Record<string, unknown>;
+  BuiltInToolArguments[ManagedAgentToolName] | Record<string, unknown>;
 
 export interface ManagedAgentToolCall {
   name: ManagedAgentToolName;
